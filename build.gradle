@@ -1,17 +1,25 @@
 plugins { id 'com.android.application' version '8.3.2' }
 
+// ---------------------------------------------------------------
+// FLAT PROJECT: all files sit in one folder (no sub-folders).
+// At build time they are copied into the folders Android expects:
+//   *.java            -> java/
+//   <dir>__<name>.xml -> res/<dir>/<name>.xml
+//      e.g. layout__activity_main.xml -> res/layout/activity_main.xml
+//           values__colors.xml        -> res/values/colors.xml
+//           xml__accessibility_config.xml -> res/xml/accessibility_config.xml
+// ---------------------------------------------------------------
 def genDir = layout.buildDirectory.dir('gen').get().asFile
 
 android {
-    namespace 'com.mk.keymapper'
+    namespace 'com.itskeyn.keymapper'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.mk.keymapper'
+        applicationId 'com.itskeyn.keymapper'
         minSdk 26
         targetSdk 34
         versionCode 1
         versionName '1.0'
-        resValue "string", "service_desc", "Maps keyboard and mouse to screen touches. No root or ADB needed."
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -26,10 +34,29 @@ android {
     }
 }
 
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.7.0'
+}
+
 tasks.register('genFlat', Copy) {
-    from(projectDir) { include '*.java'; into 'java' }
-    from(projectDir) { include 'accessibility_config.xml'; into 'res/xml' }
+    from(projectDir) {
+        include '*.java'
+        include '*__*.xml'
+    }
     into genDir
+    eachFile { f ->
+        if (f.name.endsWith('.java')) {
+            f.relativePath = new RelativePath(true, 'java', f.name)
+        } else {
+            def parts = f.name.split('__', 2)
+            f.relativePath = new RelativePath(true, 'res', parts[0], parts[1])
+        }
+    }
+    includeEmptyDirs = false
 }
 afterEvaluate {
     tasks.named('preBuild') { dependsOn 'genFlat' }

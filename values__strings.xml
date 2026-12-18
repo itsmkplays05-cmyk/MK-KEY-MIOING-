@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">It\'s_key_n</string>
+    <string name="service_desc">Maps your physical keyboard and mouse to on-screen touches. Works fully offline. No root or activation needed.</string>
+</resources>
