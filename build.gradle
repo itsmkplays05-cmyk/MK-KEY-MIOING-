@@ -11,6 +11,7 @@ android {
         targetSdk 34
         versionCode 1
         versionName '1.0'
+        resValue "string", "service_desc", "Maps keyboard and mouse to screen touches. No root or ADB needed."
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -25,7 +26,6 @@ android {
     }
 }
 
-// Flat layout: copy files into the folders Android expects at build time
 tasks.register('genFlat', Copy) {
     from(projectDir) { include '*.java'; into 'java' }
     from(projectDir) { include 'accessibility_config.xml'; into 'res/xml' }
