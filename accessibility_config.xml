@@ -5,5 +5,5 @@
     android:accessibilityFlags="flagRequestFilterKeyEvents"
     android:canPerformGestures="true"
     android:canRequestFilterKeyEvents="true"
-    android:description="Maps physical keyboard keys and mouse to on-screen touches. No root or ADB needed."
+    android:description="@string/service_desc"
     android:notificationTimeout="100"/>
