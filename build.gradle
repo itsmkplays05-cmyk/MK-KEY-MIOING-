@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' version '8.3.2' }
+
+def genDir = layout.buildDirectory.dir('gen').get().asFile
+
+android {
+    namespace 'com.mk.keymapper'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.mk.keymapper'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = [new File(genDir, 'java')]
+            res.srcDirs = [new File(genDir, 'res')]
+        }
+    }
+}
+
+// Flat layout: copy files into the folders Android expects at build time
+tasks.register('genFlat', Copy) {
+    from(projectDir) { include '*.java'; into 'java' }
+    from(projectDir) { include 'accessibility_config.xml'; into 'res/xml' }
+    into genDir
+}
+afterEvaluate {
+    tasks.named('preBuild') { dependsOn 'genFlat' }
+}
